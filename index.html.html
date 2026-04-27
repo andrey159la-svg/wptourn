@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WARPOINT Tournament | Заявка команды</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1e, #03050b);
+            font-family: 'Inter', sans-serif;
+            color: #eef2ff;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .glow-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(800px circle at 30% 20%, rgba(255, 0, 0, 0.08), rgba(0, 0, 255, 0.05), transparent 70%);
+            animation: glitchMove 12s infinite alternate;
+        }
+
+        @keyframes glitchMove {
+            0% { opacity: 0.3; transform: scale(1) translateX(-2%);}
+            100% { opacity: 0.8; transform: scale(1.1) translateX(2%);}
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tourney-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .tourney-header h1 {
+            font-size: 3.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #ff3333, #3366ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            animation: fadeSlideDown 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .tourney-header p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-top: 0.7rem;
+            background: rgba(0,0,0,0.4);
+            display: inline-block;
+            padding: 0.3rem 1.5rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(15, 25, 45, 0.55);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            border-radius: 2rem;
+            padding: 1.5rem 1.8rem;
+            transition: all 0.3s;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.6);
+            animation: cardFloat 0.5s ease-out;
+        }
+
+        .card:hover {
+            border-color: #ff3333;
+            box-shadow: 0 25px 40px -12px rgba(255, 51, 51, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid #ff3333;
+            padding-left: 1rem;
+        }
+
+        .card-title i {
+            color: #ff3333;
+            font-size: 1.6rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.4rem;
+            color: #ff9999;
+        }
+
+        input, select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid #2d3a5e;
+            border-radius: 1.2rem;
+            padding: 0.8rem 1rem;
+            color: white;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #3366ff;
+            box-shadow: 0 0 0 2px rgba(51, 102, 255, 0.3);
+        }
+
+        .member-list {
+            margin: 1.2rem 0;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.4);
+            margin: 0.6rem 0;
+            padding: 0.6rem 1rem;
+            border-radius: 1.2rem;
+            border-left: 3px solid;
+            transition: all 0.2s;
+            animation: slideRow 0.2s ease;
+        }
+
+        .captain-badge {
+            background: #facc15;
+            color: #1e1e2f;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+        }
+
+        .role-tag {
+            font-size: 0.7rem;
+            background: #2d3a5e;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+        }
+
+        .member-name {
+            flex: 1;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            padding: 0 8px;
+        }
+
+        .btn {
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(95deg, #ff3333, #cc0000);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 51, 51, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            background: linear-gradient(95deg, #ff5555, #dd2222);
+            box-shadow: 0 8px 20px rgba(255, 51, 51, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #3366ff;
+            color: #99bbff;
+        }
+
+        .btn-outline:hover {
+            background: rgba(51, 102, 255, 0.2);
+            border-color: #5588ff;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .stat-card {
+            background: rgba(0,0,0,0.4);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ff6666;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-row {
+            background: #0b1222cc;
+            border-radius: 1.2rem;
+            padding: 0.8rem;
+            margin: 0.8rem 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Красивое превью заявки */
+        .preview-card {
+            background: linear-gradient(135deg, rgba(20, 30, 55, 0.7), rgba(10, 15, 30, 0.8));
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(51, 102, 255, 0.4);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed rgba(51, 102, 255, 0.5);
+            font-weight: 700;
+            font-size: 1rem;
+            color: #6699ff;
+        }
+
+        .preview-field {
+            display: flex;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .preview-label {
+            width: 110px;
+            font-weight: 600;
+            color: #ff9999;
+        }
+
+        .preview-value {
+            flex: 1;
+            color: #f0f3ff;
+            word-break: break-word;
+        }
+
+        .member-tag {
+            display: inline-block;
+            background: #1e2a4a;
+            margin: 2px 4px 2px 0;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .telegram-config {
+            background: #0f172acc;
+            border-radius: 1rem;
+            padding: 0.7rem;
+            margin-top: 16px;
+            font-size: 0.75rem;
+            border: 1px dashed #3366ff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 1rem;
+            opacity: 0.6;
+            font-style: italic;
+        }
+
+        @keyframes fadeSlideDown {
+            from { opacity: 0; transform: translateY(-30px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        @keyframes cardFloat {
+            from { opacity: 0; transform: scale(0.96);}
+            to { opacity: 1; transform: scale(1);}
+        }
+
+        @keyframes slideRow {
+            from { opacity: 0; transform: translateX(-15px);}
+            to { opacity: 1; transform: translateX(0);}
+        }
+
+        .success-toast {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 500;
+            z-index: 200;
+            animation: fadeUp 0.3s, fadeOut 0.3s 2.7s forwards;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .error-toast {
+            background: #dc2626;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden;}
+        }
+
+        .footer-meta {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.7rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            body { padding: 1rem; }
+            .preview-label { width: 100px; }
+        }
+    </style>
+</head>
+<body>
+<div class="glow-bg"></div>
+<div class="container">
+    <div class="tourney-header">
+        <h1><i class="fas fa-fire" style="background: none; color: #ff3333;"></i> WARPOINT Tournament</h1>
+        <p>🔥 Регистрация команды • Капитан + от 2 игроков • Запасные опционально</p>
+    </div>
+
+    <div class="dashboard">
+        <!-- Левая колонка: форма -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-users"></i> 
+                <span>Состав и контакты</span>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-tag"></i> Название команды</label>
+                <input type="text" id="teamNameInput" placeholder="WARRIORS, Phoenix eSports..." value="WARPOINT CREW">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-phone-alt"></i> Номер телефона (для связи)</label>
+                <input type="tel" id="phoneInput" placeholder="+7 900 123-45-67" value="">
+            </div>
+            <div class="form-group">
+                <label><i class="fab fa-telegram"></i> Мессенджер / Telegram ID</label>
+                <input type="text" id="messengerInput" placeholder="@nickname или ID" value="">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-user-plus"></i> Добавить участника</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="playerName" placeholder="Никнейм" style="flex: 2;">
+                    <select id="roleSelect" style="background: #0f1422; width: auto; padding: 0.8rem;">
+                        <option value="captain">👑 Капитан</option>
+                        <option value="player">🎮 Игрок</option>
+                        <option value="reserve">🔄 Запасной</option>
+                    </select>
+                    <button id="addMemberBtn" class="btn btn-primary" style="padding: 0 1.2rem;"><i class="fas fa-plus"></i></button>
+                </div>
+                <div style="font-size: 0.7rem; margin-top: 6px; color:#ff9999;">💡 Капитан — 1, игроков от 2 до 6, запасные — необязательно. Минимум 3 человека с капитаном.</div>
+            </div>
+
+            <div class="member-list" id="membersListContainer">
+                <div class="empty-state"><i class="fas fa-info-circle"></i> Состав пуст. Добавьте капитана и минимум 2-х игроков.</div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="submitTeamBtn" class="btn btn-primary"><i class="fab fa-telegram"></i> Отправить заявку в Telegram</button>
+                <button id="clearTeamBtn" class="btn btn-outline"><i class="fas fa-trash-alt"></i> Сбросить всё</button>
+            </div>
+            <div class="telegram-config">
+                <i class="fab fa-telegram"></i> <strong>✅ Telegram подключен</strong> → Заявки уходят организаторам
+            </div>
+        </div>
+
+        <!-- Правая колонка: дашборд + красивое превью -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-chart-line"></i>
+                <span>Дашборд & Превью заявки</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-number" id="statTotal">0</div><div class="stat-label">Всего членов</div></div>
+                <div class="stat-card"><div class="stat-number" id="statCaptain">0</div><div class="stat-label">Капитан</div></div>
+                <div class="stat-card"><div class="stat-number" id="statPlayers">0</div><div class="stat-label">Игроки</div></div>
+                <div class="stat-card"><div class="stat-number" id="statReserves">0</div><div class="stat-label">Запасные</div></div>
+            </div>
+            <div class="info-row"><span><i class="fas fa-flag-checkered"></i> Требования:</span><span>✅ Капитан | 👥 Мин. 3 чел | ♻️ Запас — опционально</span></div>
+            
+            <!-- КРАСИВОЕ ПРЕВЬЮ ЗАЯВКИ -->
+            <div class="preview-card" id="previewCard">
+                <div class="preview-header">
+                    <i class="fas fa-scroll"></i> ПРЕДПРОСМОТР ЗАЯВКИ
+                </div>
+                <div id="previewContent">
+                    <!-- Динамически обновляемое содержимое -->
+                    <div class="preview-field"><span class="preview-label">Команда:</span><span class="preview-value">—</span></div>
+                    <div class="preview-field"><span class="preview-label">Капитан:</span><span class="preview-value">—</span></div>
+                    <div class="preview-field"><span class="preview-label">Игроки:</span><span class="preview-value">—</span></div>
+                    <div class="preview-field"><span class="preview-label">Запасные:</span><span class="preview-value">—</span></div>
+                    <div class="preview-field"><span class="preview-label">Телефон:</span><span class="preview-value">—</span></div>
+                    <div class="preview-field"><span class="preview-label">Telegram/ID:</span><span class="preview-value">—</span></div>
+                </div>
+            </div>
+            <div class="info-row" style="margin-top: 12px;">
+                <span><i class="fas fa-paper-plane"></i> Статус:</span>
+                <span id="teamStatusMsg" style="color: #ff9999;">⚡ Ожидайте заполнения (мин. 3 чел)</span>
+            </div>
+        </div>
+    </div>
+    <div class="footer-meta">
+        <i class="fas fa-database"></i> WARPOINT Tournament • заявки уходят в Telegram администратору
+    </div>
+</div>
+
+<script>
+    // ---------- TELEGRAM НАСТРОЙКИ (ВАШИ ДАННЫЕ) ----------
+    const TELEGRAM_BOT_TOKEN = "8788991205:AAG5X82sgI-14wHdAdLH_hn4Svi_nmc6bVc";
+    const TELEGRAM_CHAT_ID   = "-1002412656236";
+    // -------------------------------------------------------
+
+    class TeamRoster {
+        constructor() {
+            this.teamName = "WARPOINT CREW";
+            this.phone = "";
+            this.messenger = "";
+            this.members = [];
+            this.nextId = 1;
+        }
+
+        getCaptain() { return this.members.find(m => m.role === 'captain'); }
+        getPlayers() { return this.members.filter(m => m.role === 'player'); }
+        getReserves() { return this.members.filter(m => m.role === 'reserve'); }
+
+        canAddMember(role) {
+            const captainExists = !!this.getCaptain();
+            const playersCount = this.getPlayers().length;
+            const reservesCount = this.getReserves().length;
+            if (role === 'captain') return !captainExists;
+            if (role === 'player') return playersCount < 6;
+            if (role === 'reserve') return reservesCount < 3;
+            return false;
+        }
+
+        addMember(name, role) {
+            if (!name.trim()) return { success: false, message: "Введите никнейм" };
+            if (!this.canAddMember(role)) {
+                let msg = "";
+                if (role === 'captain') msg = "Капитан уже выбран! Только один лидер.";
+                if (role === 'player') msg = "Можно добавить не более 6 игроков.";
+                if (role === 'reserve') msg = "Максимум 3 запасных.";
+                return { success: false, message: msg };
+            }
+            if (this.members.some(m => m.name.toLowerCase() === name.trim().toLowerCase())) {
+                return { success: false, message: "Такой ник уже есть." };
+            }
+            this.members.push({ id: this.nextId++, name: name.trim(), role: role });
+            return { success: true };
+        }
+
+        removeMember(id) {
+            const idx = this.members.findIndex(m => m.id === id);
+            if (idx !== -1) { this.members.splice(idx,1); return true; }
+            return false;
+        }
+
+        clearRoster() { this.members = []; this.nextId = 1; }
+
+        setTeamName(name) { this.teamName = name.trim() || "Команда"; }
+        setPhone(phone) { this.phone = phone; }
+        setMessenger(msg) { this.messenger = msg; }
+
+        isMinimumValid() {
+            return this.getCaptain() !== undefined && this.members.length >= 3;
+        }
+
+        getTeamSummary() {
+            const captain = this.getCaptain();
+            return {
+                teamName: this.teamName,
+                captainName: captain ? captain.name : "❌ Не назначен",
+                players: this.getPlayers().map(p => p.name),
+                reserves: this.getReserves().map(r => r.name),
+                total: this.members.length,
+                phone: this.phone || "не указан",
+                messenger: this.messenger || "не указан",
+                isValidMin: this.isMinimumValid()
+            };
+        }
+    }
+
+    const team = new TeamRoster();
+
+    // Очищаем изначально состав (пустые поля)
+    function resetToEmpty() {
+        team.clearRoster();
+        team.setTeamName("WARPOINT CREW");
+        team.setPhone("");
+        team.setMessenger("");
+        document.getElementById("teamNameInput").value = "WARPOINT CREW";
+        document.getElementById("phoneInput").value = "";
+        document.getElementById("messengerInput").value = "";
+        renderAll();
+        showToast("📋 Начните заполнение: добавьте капитана и игроков", true);
+    }
+
+    function renderAll() {
+        renderMembersList();
+        updateStats();
+        updatePreviewAndStatus();
+    }
+
+    function renderMembersList() {
+        const container = document.getElementById("membersListContainer");
+        if (!container) return;
+        if (team.members.length === 0) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-users-slash"></i> Состав пуст. Добавьте капитана и минимум 2-х игроков.</div>`;
+            return;
+        }
+        const sorted = [...team.members].sort((a,b) => {
+            const order = {captain:1, player:2, reserve:3};
+            return order[a.role] - order[b.role];
+        });
+        container.innerHTML = sorted.map(member => {
+            let roleDisplay = '', borderColor='';
+            if (member.role === 'captain') {
+                roleDisplay = '<span class="captain-badge"><i class="fas fa-crown"></i> КАПИТАН</span>';
+                borderColor = '#facc15';
+            } else if (member.role === 'player') {
+                roleDisplay = '<span class="role-tag"><i class="fas fa-gamepad"></i> ИГРОК</span>';
+                borderColor = '#3b82f6';
+            } else {
+                roleDisplay = '<span class="role-tag"><i class="fas fa-chair"></i> ЗАПАС</span>';
+                borderColor = '#6b7280';
+            }
+            return `
+                <div class="member-item" style="border-left-color: ${borderColor};">
+                    <div class="member-name">${escapeHtml(member.name)}</div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        ${roleDisplay}
+                        <button class="remove-btn" data-id="${member.id}"><i class="fas fa-times-circle"></i></button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                if (!isNaN(id)) { team.removeMember(id); renderAll(); showToast("Участник удалён", false); }
+                e.stopPropagation();
+            });
+        });
+    }
+
+    function updateStats() {
+        const total = team.members.length;
+        const capCnt = team.getCaptain() ? 1 : 0;
+        const playersCnt = team.getPlayers().length;
+        const reservesCnt = team.getReserves().length;
+        document.getElementById("statTotal").innerText = total;
+        document.getElementById("statCaptain").innerText = capCnt;
+        document.getElementById("statPlayers").innerText = playersCnt;
+        document.getElementById("statReserves").innerText = reservesCnt;
+    }
+
+    function updatePreviewAndStatus() {
+        const summary = team.getTeamSummary();
+        const statusSpan = document.getElementById("teamStatusMsg");
+        const minValid = team.isMinimumValid();
+
+        // Красивое обновление превью
+        const previewContainer = document.getElementById("previewContent");
+        if (previewContainer) {
+            const playersList = summary.players.length ? summary.players.map(p => `<span class="member-tag">🎮 ${escapeHtml(p)}</span>`).join(' ') : '<span style="opacity:0.6;">— нет —</span>';
+            const reservesList = summary.reserves.length ? summary.reserves.map(r => `<span class="member-tag">🔄 ${escapeHtml(r)}</span>`).join(' ') : '<span style="opacity:0.6;">— нет (опционально) —</span>';
+            previewContainer.innerHTML = `
+                <div class="preview-field"><span class="preview-label">Команда:</span><span class="preview-value">🔥 ${escapeHtml(summary.teamName)}</span></div>
+                <div class="preview-field"><span class="preview-label">Капитан:</span><span class="preview-value">👑 ${escapeHtml(summary.captainName)}</span></div>
+                <div class="preview-field"><span class="preview-label">Игроки (${summary.players.length}):</span><span class="preview-value">${playersList}</span></div>
+                <div class="preview-field"><span class="preview-label">Запасные:</span><span class="preview-value">${reservesList}</span></div>
+                <div class="preview-field"><span class="preview-label">Телефон:</span><span class="preview-value">📞 ${escapeHtml(summary.phone)}</span></div>
+                <div class="preview-field"><span class="preview-label">Telegram/ID:</span><span class="preview-value">✈️ ${escapeHtml(summary.messenger)}</span></div>
+            `;
+        }
+
+        if (minValid && summary.captainName !== "❌ Не назначен") {
+            statusSpan.innerHTML = "✅ Состав и контакты заполнены! Можно отправлять.";
+            statusSpan.style.color = "#4ade80";
+        } else {
+            let need = [];
+            if (!team.getCaptain()) need.push("капитана");
+            if (team.members.length < 3) need.push(`ещё ${3 - team.members.length} участника(ов)`);
+            statusSpan.innerHTML = `⚠️ Требования: капитан + минимум 3 человека. Не хватает: ${need.join(", ")}.`;
+            statusSpan.style.color = "#ff9999";
+        }
+    }
+
+    // Отправка в Telegram (реальная)
+    async function sendToTelegram(summary) {
+        const playersStr = summary.players.length ? summary.players.map(p => `🎮 ${p}`).join('\n') : '—';
+        const reservesStr = summary.reserves.length ? summary.reserves.map(r => `🔄 ${r}`).join('\n') : 'Не указаны';
+        const text = `🔥 *WARPOINT TOURNAMENT | НОВАЯ ЗАЯВКА* 🔥\n\n` +
+                     `🏆 *Команда:* ${escapeTg(summary.teamName)}\n` +
+                     `👑 *Капитан:* ${escapeTg(summary.captainName)}\n` +
+                     `🎯 *Игроки (${summary.players.length}):*\n${escapeTg(playersStr)}\n` +
+                     `🪑 *Запасные:*\n${escapeTg(reservesStr)}\n` +
+                     `📞 *Телефон:* ${escapeTg(summary.phone)}\n` +
+                     `✈️ *Telegram/ID:* ${escapeTg(summary.messenger)}\n` +
+                     `👥 *Всего:* ${summary.total} человек\n\n` +
+                     `✅ Заявка подана через систему WARPOINT`;
+
+        const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: TELEGRAM_CHAT_ID,
+                    text: text,
+                    parse_mode: 'Markdown',
+                    disable_web_page_preview: true
+                })
+            });
+            const data = await response.json();
+            if (data.ok) return { success: true, message: "✅ Заявка отправлена в Telegram!" };
+            else return { success: false, message: `❌ Ошибка: ${data.description}` };
+        } catch (err) {
+            return { success: false, message: `❌ Ошибка сети: ${err.message}` };
+        }
+    }
+
+    function escapeTg(str) { return String(str).replace(/[_\*\[\]()~`>#+\-=|{}.!]/g, '\\$&'); }
+
+    async function submitTeamToTG() {
+        // синхронизируем контакты перед отправкой
+        team.setPhone(document.getElementById("phoneInput").value);
+        team.setMessenger(document.getElementById("messengerInput").value);
+        team.setTeamName(document.getElementById("teamNameInput").value);
+        renderAll();
+
+        const summary = team.getTeamSummary();
+        if (!team.isMinimumValid() || !team.getCaptain()) {
+            showToast("❌ Невозможно отправить. Нужен капитан и минимум 3 человека в команде!", false);
+            return;
+        }
+        showToast("📡 Отправка заявки в Telegram...", true);
+        const result = await sendToTelegram(summary);
+        if (result.success) {
+            showToast(result.message, true);
+            const statusSpan = document.getElementById("teamStatusMsg");
+            statusSpan.innerHTML = "📨 Заявка успешно отправлена организаторам!";
+            statusSpan.style.color = "#4ade80";
+        } else {
+            showToast(result.message, false);
+        }
+    }
+
+    function clearAll() {
+        if (confirm("Сбросить всё: состав, контакты, название команды?")) {
+            resetToEmpty();
+        }
+    }
+
+    function updateTeamName() { team.setTeamName(document.getElementById("teamNameInput").value); renderAll(); }
+    function updatePhone() { team.setPhone(document.getElementById("phoneInput").value); renderAll(); }
+    function updateMessenger() { team.setMessenger(document.getElementById("messengerInput").value); renderAll(); }
+
+    function addMemberUI() {
+        const name = document.getElementById("playerName").value.trim();
+        const role = document.getElementById("roleSelect").value;
+        if (!name) { showToast("Введите никнейм", false); return; }
+        const res = team.addMember(name, role);
+        if (res.success) {
+            document.getElementById("playerName").value = '';
+            renderAll();
+            showToast(`${name} добавлен как ${role === 'captain' ? 'Капитан' : (role === 'player' ? 'Игрок' : 'Запасной')}`, true);
+        } else {
+            showToast(res.message, false);
+        }
+    }
+
+    function showToast(msg, isSuccess = true) {
+        const oldToast = document.querySelector('.success-toast');
+        if(oldToast) oldToast.remove();
+        const toast = document.createElement('div');
+        toast.className = `success-toast ${!isSuccess ? 'error-toast' : ''}`;
+        toast.innerHTML = `<i class="fas ${isSuccess ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3200);
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        resetToEmpty(); // старт с пустым составом и контактами
+        
+        document.getElementById("addMemberBtn")?.addEventListener("click", addMemberUI);
+        document.getElementById("submitTeamBtn")?.addEventListener("click", submitTeamToTG);
+        document.getElementById("clearTeamBtn")?.addEventListener("click", clearAll);
+        document.getElementById("teamNameInput")?.addEventListener("input", updateTeamName);
+        document.getElementById("phoneInput")?.addEventListener("input", updatePhone);
+        document.getElementById("messengerInput")?.addEventListener("input", updateMessenger);
+    });
+</script>
+</body>
+</html>
